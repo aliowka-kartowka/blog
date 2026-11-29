@@ -1,20 +1,25 @@
-# Changing the theme
+# Alexey’s Dev World
 
-The active design is **Engineering Notebook**, a dark green skin on the gem-based Minima 2.5 theme. Jekyll takes its `home`, `page`, `post`, and `default` layouts from the gem. There are no local layout overrides tying posts to this theme.
+An original animated pixel-art theme for the Jekyll blog. Articles remain in Markdown with their existing permalinks.
 
-- Main settings: `_config.yml` (`title`, `description`, navigation, `theme`).
-- Design skin: `assets/main.scss` (accent color, font size, width).
-- Content: `_posts/*.md`; drafts: `_drafts/*.md`.
-- The old custom HTML design is retained in `dist/` as a reference, excluded from Jekyll builds. `build.py` is the legacy archive generator; do not run it to publish the new blog.
+## Where to change things
 
-To switch to another gem-based Jekyll theme:
+- `assets/main.scss`: palette, layout, story scenery, responsive rules, animation, code styling.
+- `_layouts/default.html`: shared navigation, metadata, footer, motion control.
+- `_layouts/home.html`: homepage, island scene, five topic-world links.
+- `_layouts/post.html`: readable article layout with an archive notice.
+- `_layouts/page.html`: Writing, About, and legacy archive pages.
+- `_includes/pixel-world.svg`: original inline SVG island illustration.
+- `_includes/post-list.html`: article cards, generated automatically from posts.
+- `assets/world.js`: persistent pause/play preference and reduced-motion support.
+- `assets/search.js`: search and category filtering, including `?topic=Python` links.
 
-1. Replace `minima` in `Gemfile` with the theme's gem and supported version.
-2. Update `theme:` in `_config.yml`.
-3. Remove or adapt `assets/main.scss`, which imports Minima's stylesheet.
-4. Check the new theme's layout names. The homepage uses `home`, articles use `post`, and other pages use `page`; adapt these names if necessary.
-5. Run `bundle install`, then `bundle exec jekyll build` and preview.
+The map links filter existing categories. AI Spaceport deliberately shows a coming-stories message while AI articles are still unpublished drafts. There is no audio or mandatory game interaction. Navigation works with normal links and keyboards. Without JavaScript, the Writing page displays every article.
 
-Changing a theme never requires rewriting article bodies. Some themes use different configuration keys and layouts, so switching is not always a single setting.
+## Switch to another theme
 
-The standard theme replaces the previous custom homepage and dark-mode toggle. Search and topic filtering remain on the Writing page. The previous design's files remain available in `dist/`.
+The Minima dependency remains available as the underlying Jekyll theme, but the local `_layouts` override its presentation. To return to standard Minima, remove or move the four local layout files and `assets/main.scss`, then restore the Minima-style `index.md` front matter (`layout: home`). To use a different theme, update the theme gem in `Gemfile`, `theme:` in `_config.yml`, and use the layout names the new theme supports. Post bodies and permalinks do not change.
+
+## Preview and publish
+
+See `README.md`. The theme needs no frontend build, image service, JavaScript framework, or external font CDN. Jekyll compiles Sass and renders SVG/HTML during the existing GitHub Pages workflow.

@@ -1,6 +1,6 @@
 # Alexey Vishnevsky's blog
 
-Jekyll + Minima, ready for GitHub Pages. Article content and presentation are separate. Nine recovered posts retain their dates, original URLs, images, and code examples.
+Jekyll + the original **Alexey’s Dev World** pixel-art theme, ready for GitHub Pages. Article content and presentation are separate. Nine recovered posts retain their dates, original URLs, images, and code examples.
 
 ## Write a post
 

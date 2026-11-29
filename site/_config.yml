@@ -10,7 +10,7 @@ theme: minima
 github_username: aliowka-kartowka
 show_excerpts: true
 header_pages:
-  - blog.md
+  - blog.html
   - about.md
 
 markdown: kramdown

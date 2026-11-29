@@ -1,9 +1,7 @@
 <ul class="post-list">
-  {% for post in site.posts %}
-  <li data-post data-topics="{{ post.categories | join: '|' | escape }}">
-    <span class="post-meta">{{ post.date | date: '%b %-d, %Y' }} · {{ post.categories | join: ', ' | escape }}</span>
-    <h2><a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h2>
-    <p>{{ post.description | escape }}</p>
-  </li>
-  {% endfor %}
+{% for post in site.posts %}
+{% assign category = post.categories | first %}
+{% assign world = 'workshop' %}{% if category == 'Python' %}{% assign world = 'forest' %}{% elsif category == 'Data systems' %}{% assign world = 'castle' %}{% elsif category == 'Algorithms' %}{% assign world = 'mountains' %}{% elsif category == 'AI' %}{% assign world = 'spaceport' %}{% endif %}
+<li class="story-card {{ world }}" data-post data-topics="{{ post.categories | join: '|' | escape }}"><div class="card-scenery" aria-hidden="true"><span class="card-moon"></span><span class="card-cloud"></span><span class="card-shape shape-one"></span><span class="card-shape shape-two"></span><span class="card-shape shape-three"></span><span class="card-ground"></span><span class="card-gem">◆</span></div><div class="story-copy"><div class="story-label"><span>{{ category | escape }}</span><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %Y' }}</time></div><h2><a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h2><p>{{ post.description | escape }}</p><div class="story-bottom"><span>{{ post.content | number_of_words | divided_by: 220 | plus: 1 }} MIN READ</span><a href="{{ post.url | relative_url }}" aria-label="Read {{ post.title | escape }}">Read story</a></div></div></li>
+{% endfor %}
 </ul>
