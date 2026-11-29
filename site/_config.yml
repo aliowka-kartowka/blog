@@ -1,0 +1,48 @@
+title: Alexey Vishnevsky
+author: Alexey Vishnevsky
+description: "There is always one more bug to fix. Notes on Python, data systems, algorithms, and experiments."
+url: "https://alexeyvishnevsky.com"
+baseurl: ""
+lang: en
+timezone: Asia/Jerusalem
+
+theme: minima
+github_username: aliowka-kartowka
+show_excerpts: true
+header_pages:
+  - blog.md
+  - about.md
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+permalink: /:year/:month/:title/
+future: false
+strict_front_matter: true
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+      author: Alexey Vishnevsky
+      comments: false
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - THEME.md
+  - build.py
+  - dist
+  - vendor
+  - scripts
+  - requirements-migration.txt
+  - .openai
+  - .bundle

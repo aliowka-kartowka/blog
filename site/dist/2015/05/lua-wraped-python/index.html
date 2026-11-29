@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lua as a Python’s secret weapon. · Alexey Vishnevsky</title><meta name="description" content="There are Lies, Damn Lies, and Benchmarks Pure Python Hello again, today I would like to share some remarkable benchmark findings that demonstrate the way Python may be boosted by embedding Lua into Python code. The…"><meta property="og:title" content="Lua as a Python’s secret weapon."><meta property="og:description" content="There are Lies, Damn Lies, and Benchmarks Pure Python Hello again, today I would like to share some remarkable benchmark findings that demonstrate the way Python may be boosted by embedding Lua into Python code. The…"><meta property="og:type" content="article"><link rel="canonical" href="https://alexeyvishnevsky.com/2015/05/lua-wraped-python/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Alexey Vishnevsky" href="/feed.xml"><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="/"><span class="mark">av<span>.</span></span><span>Alexey Vishnevsky</span></a><nav aria-label="Main navigation"><a href="/blog/">Writing</a><a href="/about/">About</a><a href="https://github.com/aliowka-kartowka">GitHub ↗</a><button id="theme" aria-label="Toggle color theme">◐</button></nav></header><main id="main" class="article"><a class="back" href="/blog/">All writing</a><div class="eyebrow">Algorithms</div><h1>Lua as a Python’s secret weapon.</h1><div class="article-meta"><span>Alexey Vishnevsky</span><time datetime="2015-05-28">May 28, 2015</time><span>4 min read</span></div><aside class="notice">From the archive · Originally published in 2015. Tools, benchmarks, and service availability may have changed.</aside><div class="prose">
+
+
+<blockquote>
+<p>There are Lies, Damn Lies, and Benchmarks</p>
+</blockquote>
+<p><strong>Pure Python</strong></p>
+<p>Hello again, today I would like to share some remarkable benchmark findings that demonstrate the way Python may be boosted by embedding Lua into Python code. The process has started with simple task my friend asked me to fulfil in order to compare Python to other languages. So, below is the benchmark we are going to test:</p>
+<p><strong>fig 1.0</strong></p>
+<pre><code>
+
+import random
+import time
+
+size = 5000000
+st = time.time()
+a = [random.randint(1, size) for _ in xrange(size)]
+b = [random.randint(1, size) for _ in xrange(size)]
+print "Pure Python init", time.time() - st
+
+def test():
+    for i in xrange(size):
+        if a[i] != b[i]:
+            a[i] = a[i] + b[i]
+
+st = time.time()
+test()
+print "Pure Python sum", time.time() - st
+</code></pre>
+
+<p>We have created 2 arrays of 5M random integers each and then we have compared them. If elements with corresponding indexes are different (merely they are) we would make “sum and update” action, which gives us the following result:</p>
+<p>Pure Python init 7.01951003075<br/>
+Pure Python sum 0.525348901749</p>
+<p>Thus, Python requires about 7 seconds to initialize the arrays and another 0.52 seconds to perform “sum and update” action.<br/>
+Are we capable to get more out of Python? Yes, for sure, we are!  Let’s see below:</p>
+<p><strong>NumPy</strong></p>
+<p>Apparently NumPy is capable to sum up two arrays in very efficient way. It is also superior in array initialization.</p>
+<p>Consider the following code:</p>
+<pre><code>
+
+import numpy as np
+size = 5000000
+st = time.time()
+a = np.random.randint(size, size=size)
+b = np.random.randint(size, size=size)
+print "Numpy init", time.time() - st
+
+def test1():
+    np.sum(a!=b)
+
+st = time.time()
+test1()
+print "Numpy sum", time.time() - st
+</code></pre>
+
+<p>The output:</p>
+<p>Numpy init 0.211035966873<br/>
+Numpy sum 0.0101628303528</p>
+<p>We can see that NumPY requires just 0.2 seconds for arrays initialization versus 7 seconds of Python, which is 35x faster of pure Python time. Same thing is with the “sum and update” action. NumPy used 0.01 second versus 0.5, which is 50x time. Pretty impressive numbers!</p>
+<p><strong>PyPy</strong></p>
+<p>Running the pure Python code (fig 1.0) with PyPy gives us the same results as NumPy:</p>
+<p>Regular init 0.203986883163<br/>
+Regular sum 0.0113749504089</p>
+<p><strong>C</strong></p>
+<p>Now let’s see what we are able to get out of C. My friend claimed he could write this function with C and it would take him no more than 5 minutes. Well, he actually did it within 5 minutes and then spent another hour trying to figure out why the function was not working. Probably, every experienced C programmer would immediately spot the problem. Namely, in C you cannot just declare the array of size 5000000 because it is too big to be placed in app stack. What you should do, is to place it in a heap by malloc function.. While my friend was straggling with C code, I wanted to figure out how to speed up Python code without writing custom module in C. And I have found this simple solution:</p>
+<p><strong>Lua</strong></p>
+<p>Lua is an amazing language! It’s available as open source, it’s easy to read and understand, which makes it easy to learn. You can find a detailed and authoritative introduction to all aspects of Lua programming written by Lua’s chief architect Roberto Ierusalimschy <a href="http://www.lua.org/pil/contents.html">here</a>. In spite being simple, it is, nevertheless, a very powerful tool and a solid piece of programming art. To say the least, Lua is one of the fastest dynamic languages today. So please do not underestimate it. An important feature for us is that Lua has a very small memory footprint – less than 200K for the whole interpreter. This allows us to seamlessly embed it into any environment in order to facilitate and speed up the process.</p>
+<p>Here is our benchmark written with Lua but yet wrapped with Python:</p>
+<pre><code>
+
+from lupa import LuaRuntime
+lua = LuaRuntime()
+
+lua_code = """
+function (size)
+    a = {}
+    b = {}
+    st = os.clock()
+    for i=0, size-1 do
+        a[i] = math.random(size)
+    end
+
+    for i=0, size-1 do
+        b[i] = math.random(size)
+    end
+
+    print("LUA init: "..(os.clock()-st))
+
+    st = os.clock()
+    for i=0, size-1 do
+        if a[i] ~= b[i] then
+            a[i] = a[i] + b[i]
+        end
+    end
+    print("LUA sum: "..(os.clock()-st))
+end
+"""
+test = lua.eval(lua_code)
+size = 5000000
+test(size)
+</code></pre>
+
+<p>Output:</p>
+<p>LUA init: 0.080163<br/>
+LUA sum: 0.007911</p>
+<p>The result is amazing! We can see that Lua is faster than PyPy and faster than NumPy by 1.5-3x, and faster than pure Python by 50-100x!</p>
+<ol>
+<li>Python   1x</li>
+<li>NumPy  50x</li>
+<li>PyPy     50x</li>
+<li>Lua       100x</li>
+<li>C          100x</li>
+</ol>
+<p>As you can see, it was easy to embed Lua in Python and the results are outstanding! Thus, we can say that Lua is definitely of a great help when you need to speed up some critical parts of your Python code. Many commercial products today use Lua. Just to name a few: <a href="http://www.adobe.com/products/photoshoplightroom/">Adobe Photoshop Lightroom, </a><a href="http://www.worldofwarcraft.com/">World of Warcraft, </a><a href="http://www.farcry-thegame.com/">Far<code></code>Cry, </a><a href="http://simcity.ea.com/">Sim<code></code>City 4</a> and <a href="http://en.wikipedia.org/wiki/Lua_%28programming_language%29#Applications">others</a>.</p>
+<p>Hope you enjoyed this post and it will be useful to you.</p>
+
+
+
+</div><a class="next-story" href="/2015/02/yahoochessmaster-r-i-p/"><span class="eyebrow">KEEP READING</span><h2>Yahoo ChessMaster R.I.P</h2></a></main><footer><a class="brand" href="/">av<span class="accent">.</span></a><p>There is always one more bug to fix.</p><a href="/feed.xml">RSS feed</a><span>© 2026 Alexey Vishnevsky</span></footer></body></html>

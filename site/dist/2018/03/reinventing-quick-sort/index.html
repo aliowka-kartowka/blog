@@ -1,0 +1,126 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reinventing Quick Sort by improving Stupid Sort. · Alexey Vishnevsky</title><meta name="description" content="Stupid sort is the sort that just randomly shuffles the array until it eventually becomes sorted. In spite of the fact that stupid sort is not so popular in production environment, it may be mentioned as an opening…"><meta property="og:title" content="Reinventing Quick Sort by improving Stupid Sort."><meta property="og:description" content="Stupid sort is the sort that just randomly shuffles the array until it eventually becomes sorted. In spite of the fact that stupid sort is not so popular in production environment, it may be mentioned as an opening…"><meta property="og:type" content="article"><link rel="canonical" href="https://alexeyvishnevsky.com/2018/03/reinventing-quick-sort/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Alexey Vishnevsky" href="/feed.xml"><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="/"><span class="mark">av<span>.</span></span><span>Alexey Vishnevsky</span></a><nav aria-label="Main navigation"><a href="/blog/">Writing</a><a href="/about/">About</a><a href="https://github.com/aliowka-kartowka">GitHub ↗</a><button id="theme" aria-label="Toggle color theme">◐</button></nav></header><main id="main" class="article"><a class="back" href="/blog/">All writing</a><div class="eyebrow">Algorithms</div><h1>Reinventing Quick Sort by improving Stupid Sort.</h1><div class="article-meta"><span>Alexey Vishnevsky</span><time datetime="2018-03-14">March 14, 2018</time><span>4 min read</span></div><aside class="notice">From the archive · Originally published in 2018. Tools, benchmarks, and service availability may have changed.</aside><div class="prose">
+
+
+<p>Stupid sort is the sort that just randomly shuffles the array until it eventually becomes sorted.</p>
+<p>In spite of the fact that stupid sort is not so popular in production environment, it may be mentioned as an opening question at programming interview of any level. The discussion about optimizing this kind of search may be very interesting and useful for better understanding some sorting techniques.</p>
+<p>In a nutshell stupid sort may be written like this:</p>
+<p><a href="/wp-content/uploads/2018/03/Screenshot_2018-03-20-23-40-58_com.quseit.qlua5pro2.png"><img alt="" src="/wp-content/uploads/2018/03/Screenshot_2018-03-20-23-40-58_com.quseit.qlua5pro2.png"/></a></p>
+<p>The average running time of this algorithm is terribly long. For each permutation (out of n!) we need to verify the order of all the elements in the array (n elements) which gives us O (n*n!). On my Hexa-core Xiaomi Redmi 3 phone this process is very slow even for n=10 ending up with more than 36 million operations. In the worst case, the running time of the algorithm is unbounded, for the same reason that a tossed coin might turn up heads any number of times in a row.</p>
+<p>The best case occurs if the list as given is already sorted; in this case the expected time complexity is O(<span>n)</span></p>
+<p>For any collection of fixed size, the expected running time of the algorithm is finite for much the same reason that the <a href="https://en.m.wikipedia.org/wiki/Infinite_monkey_theorem" title="Infinite monkey theorem">infinite monkey theorem</a> holds: there is non-zero probability of getting  right permutation, so given an unbounded number of tries it will <a href="https://en.m.wikipedia.org/wiki/Almost_surely" title="Almost surely">almost surely</a> eventually be chosen.</p>
+<p>Let us demonstrate the way we can increase the average running time by adding a couple of simple rules. In our example <code>shuffle</code> each time swaps 2 random elements. What if we will not swap those pairs that already placed in a right order (left element smaller than right)? This will immediately save us a lot of swaps and also significantly decrease the running time.</p>
+<p>Let us write down this “directional shuffle”:</p>
+<pre><code>
+
+def shuffle(arr, l, r):
+    rint = random.randint
+    while l &amp;lt; r:
+        m = rint(l, r)
+        if arr[l] &amp;gt; arr[m]:
+            arr[m], arr[l] = arr[l], arr[m]
+        l += 1
+    return arr
+</code></pre>
+
+<p>Now, after adding these new rules, my phone was able to sort 100 elements in less than a second.</p>
+<p><a href="/wp-content/uploads/2018/03/Screenshot_2018-03-13-23-49-09_com.quseit.qlua5pro2.png"><img alt="" src="/wp-content/uploads/2018/03/Screenshot_2018-03-13-23-49-09_com.quseit.qlua5pro2.png"/></a></p>
+<p>Although the running time has decreased, it still increases very fast, when the number of elements in the array adds up. For example, to sort 1000 elements takes about 100 seconds. We increased the array size by x10 and got the x1000 slow down. This allows us to estimate our algorithm by O(n^3). It turns out that if we only could split our 1000 elements array to 10 sub-arrays by 100 elements and then sort each other separately, this would take us less than 10*(1 sec) = 10 seconds (instead of 1000). The only thing we should figure out is how to split the array in such way that the merge back would be trivial. Apparently we can change our shuffling function a little bit so that after shuffling the value of elements in the left part of the array will be smaller than those of the elements in the right part. Shuffling written in this way may be called many times on the same part of the array until it eventually becomes sorted (stupid-sort technique). Then, after all parts of the array are sorted, the entire array becomes sorted (trivially).</p>
+<p>Let us modify our “shuffle” to swap elements with respect to some randomly chosen element of the array (pivot):</p>
+<pre><code>
+
+def shuffle(arr, l, r):
+    m = l
+
+    # chose pivot randomly and place as last element
+    p = random.randint(l, r)
+    arr[p], arr[r] = arr[r], arr[p]
+
+    # swap elements arr[l], arr[m] according to pivot arr[r]
+    while l &amp;lt; r:
+        if arr[l] &amp;lt; arr[r]:
+            arr[l], arr[m] = arr[m], arr[l]
+            m += 1
+        l += 1
+
+    # place pivot between 2 partitions
+    arr[m], arr[r] = arr[r], arr[m]
+    return m
+</code></pre>
+
+<p>The result of one run of this function is that original array was divided into 2 parts: left and right, separated by pivot. Each element on the left is smaller than pivot, and each element on the right is greater or equal than the pivot. Please notice that the function has O (n) time complexity and works in-place.</p>
+<p>Now our stupid_sort can be written as follows:</p>
+<pre><code>
+
+def stupid_sort(arr):
+    r = len(arr) - 1
+    while not is_sorted(arr):
+        p = shuffle(arr, 0, r)
+        p1 = shuffle(arr, 0, p)
+        p2 = shuffle(arr, p, r)
+        p3 = shuffle(arr, 0, p1)
+        p4 = shuffle(arr, p1, p)
+        p5 = shuffle(arr, p, p2)
+        p6 = shuffle(arr, p2, r)
+        # etc..
+</code></pre>
+
+<p>We can actually achieve the same functionality, using a recursion:</p>
+<pre><code>
+
+def stupid_sort(arr, l, r):
+    if l &gt;= r:
+        return
+    p = partition(arr, l, r)
+    stupid_sort(arr, l, p)
+    stupid_sort(arr, p + 1, r)
+</code></pre>
+
+<p>Pay attention, that is_sorted(arr) call replaced with if l &gt;= r: since once the size of partitions is 2 the partitions become sorted. Then the original array which consists of sorted partitions becomes also sorted.</p>
+<p>Here is the full code resuming all the above:</p>
+<pre><code>
+
+import time
+import random
+
+
+def shuffle(arr, l, r):
+    m = l
+    p = random.randint(l, r)
+    arr[p], arr[r] = arr[r], arr[p]
+
+    while l &lt; r:
+        if arr[l] &lt; arr[r]:
+            arr[l], arr[m] = arr[m], arr[l]
+            m += 1
+        l += 1
+
+    arr[m], arr[r] = arr[r], arr[m]
+    return m
+
+
+def stupid_sort(arr, l, r):
+    if l &gt;= r:
+        return
+    p = shuffle(arr, l, r)
+    stupid_sort(arr, l, p)
+    stupid_sort(arr, p + 1, r)
+
+
+n = 100000
+arr = [random.randint(1, n) for i in range(n)]
+st = time.time()
+stupid_sort(arr, 0, len(arr) - 1)
+print time.time() - st
+print arr
+</code></pre>
+
+<p>Written in such way, shuffling function has a special name – partitioning and the algorithm called Quick Sort. Its complexity is bound by number of</p>
+<p>partitions, multiplied by complexity of shuffling each partition which is <code>log(n)<br/>
+* n</code><br/>
+Thus, we have just demonstrated how by means of gradually improving the<br/>
+most basic and simple function, our stupid sort has been transformed into<br/>
+one of the most efficient sorting algorithms known today.</p>
+
+
+<p><div> </div></p>
+</div><a class="next-story" href="/2017/01/ssdb-redis/"><span class="eyebrow">KEEP READING</span><h2>SSDB as a cheaper alternative to Redis</h2></a></main><footer><a class="brand" href="/">av<span class="accent">.</span></a><p>There is always one more bug to fix.</p><a href="/feed.xml">RSS feed</a><span>© 2026 Alexey Vishnevsky</span></footer></body></html>

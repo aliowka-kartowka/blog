@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SSDB as a cheaper alternative to Redis · Alexey Vishnevsky</title><meta name="description" content="Hello again, today I would like to talk about SSDB – high-performance NoSQL database as a cheaper drop in replacement for Redis. Redis in most cases is the best solution for managing a high-througput and low-latency…"><meta property="og:title" content="SSDB as a cheaper alternative to Redis"><meta property="og:description" content="Hello again, today I would like to talk about SSDB – high-performance NoSQL database as a cheaper drop in replacement for Redis. Redis in most cases is the best solution for managing a high-througput and low-latency…"><meta property="og:type" content="article"><link rel="canonical" href="https://alexeyvishnevsky.com/2017/01/ssdb-redis/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Alexey Vishnevsky" href="/feed.xml"><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="/"><span class="mark">av<span>.</span></span><span>Alexey Vishnevsky</span></a><nav aria-label="Main navigation"><a href="/blog/">Writing</a><a href="/about/">About</a><a href="https://github.com/aliowka-kartowka">GitHub ↗</a><button id="theme" aria-label="Toggle color theme">◐</button></nav></header><main id="main" class="article"><a class="back" href="/blog/">All writing</a><div class="eyebrow">Data systems</div><h1>SSDB as a cheaper alternative to Redis</h1><div class="article-meta"><span>Alexey Vishnevsky</span><time datetime="2017-01-16">January 16, 2017</time><span>4 min read</span></div><aside class="notice">From the archive · Originally published in 2017. Tools, benchmarks, and service availability may have changed.</aside><div class="prose">
+ 
+
+<p>Hello again, today I would like to talk about SSDB – high-performance NoSQL database as a cheaper drop in replacement for Redis.</p>
+<p>Redis in most cases is the best solution for managing a high-througput and low-latency data access. It’s also open source and free to use. But using Redis might be expensive in terms of higher costs for hardware resources utilization. For example, I was recently required to store a lot of keywords, which number per task was virtually unlimited. Redis was a first option coming to my mind. I’ve started to look around for existing services which hosts Redis, and found that the prices were much over expectations. At redislabs.com to get the database storage of 15 GB would cost about USD1000 per month. This is the cheapest I could find so far. Thus, in case, one would need to store large amounts of data, he would have to pay quite a fortune to do this with Redis. Such prices explained by the fact that Redis is in-memory database and memory is an expensive resource. So I started to think about alternatives and search for Redis-like disk-based database which will reduce the costs without compromising the speed.<br/>
+<strong>Ask and it will be given to you.</strong><br/>
+Eventually, as I was doing my search, I came across SSDB – high performance NoSQL database. It supports most of Redis protocol and can be used as a drop in replacement for Redis. It even can be accessed with Redis clients. There is a <a href="http://ssdbhub.com/documentation.html#using-ssdb-with-different-languages-using-with-redis-clients-key-value">list of supported Redis commands</a> and the way they map to SSDB. While being disk based, SSDB can store much more data, than Redis on the same machine, which is much cheaper.</p>
+<p><a href="https://people.eecs.berkeley.edu/%7Ercs/research/interactive_latency.html">Every programmer should know</a> that 1 disk seek is by 100.000 times slower than an access to RAM. Therefore, how possibly disk-based database can be as fast as in-memory one?<br/>
+The answer is – a little bit of magic and voila … LevelDB design, which implements SSTable (Sorted Strings Table, hence the name for SSDB). Credit to Google.<br/>
+Describing briefly, the process works as follows:  the database queries, which change the data (writes, updates and deletes) are stored as a deltas in memory layer which is fast. Once the specified size of such layer is reached, all those deltas dumped to disk. Being sorted, the data is written to disk sequentially, which is only by 3 times slower than writing to RAM (not x100.000 times slower as I mentioned before). Such dumps occur once a while thus giving us the amortized performance comparable to in-memory’s one. Reads are done by searching in-memory layer first and then, if not found – accessing the disk (worst case).<br/>
+The worst case scenario, performing many random seeks to disk, in theory would be significantly slower. However, let’s keep in mind that in such a case, when the data size is bigger than memory available, any in-memory database would be already overflown and effectively dead. Thus the above comparison is still in favor of SSDB.</p>
+<p>I made a quick benchmark with redis-benchmark tool to Redis server:</p>
+<pre><code>
+
+➜  ~ redis-benchmark -p  6379   -n 50000 -t set,get -q
+SET: 77399.38 requests per second
+GET: 62972.29 requests per second
+</code></pre>
+
+<p>and the same procedure to SSDB server, running on the same machine, with same redis-benchmark tool:</p>
+<pre><code>
+
+➜  ~ redis-benchmark -p  8888   -n 50000 -t set,get -q
+SET: 61652.28 requests per second
+GET: 63451.78 requests per second
+</code></pre>
+
+<p>We can see that SSDB’s <code>set</code> is only 20% slower, but <code>get</code> is slightly faster then <code>get</code> of Redis.<br/>
+Concluding the above, we saw that SSDB in most cases is as fast as Redis, and worst case for SSDB is not even supported by Redis. There is an attempt to overcome this problem with hybrid solution such as Redis + MongoDB or Redis + PostgreSQL, where Redis provides a cache-like layer in front of disk-based database. Such approach seems to be not trivial at all, when it comes to scaling and synchronizing the different databases between themselves.<br/>
+SSDB provides solution to all of these cases at once. No more hybrid solutions needed.<br/>
+Many companies have already recognized advantages of SSDB. Thus Chinese search giant Baidu uses SSDB for their most important service – Web Search. QIHOO 360 which operates hundreds of millions users, migrated its Redis instances to SSDB, and now it uses less servers for storage.<br/>
+When I realized there is no simple way to use SSDB from Heroku platform, I created <a href="http://ssdbhub.com/">ssdbhub.com</a> which  provides SSDB as Heroku add-on.</p>
+<p><strong>WE ARE LOOKING FOR ALPHA TESTERS FOR THIS ADD-ON</strong></p>
+<p>Our first users will be given away 5 GB Free Plan for unlimited period of time.<br/>
+To claim your free plan, drop your email at <a href="http://ssdbhub.com/">ssdbhub.com</a></p>
+<p>To get started, refer to <a href="http://ssdbhub.com/documentation.html">documentation</a>. There is a comprehensive guide on how to create the SSDB add-on on Heroku and how to access it, using your favorite programming language.</p>
+<p>It’s extremely important to us to get your feedback, If you have any technical issues, fill free to open the public discussion on our <a href="https://github.com/ssdbhub/ssdbhub.github.io/issues">issue tracker</a> or send us a direct message to <a href="http://web.archive.org/web/20201130132759/mailto:support@ssdbhub.com">support@ssdbhub.com</a>, whichever works best for you.</p>
+<p>A journey of a thousand miles begins with a single step.</p>
+
+
+
+</div><a class="next-story" href="/2015/10/chess-com-conquered/"><span class="eyebrow">KEEP READING</span><h2>Mission Impossible! Or how to beat a chess computer at impossible level.</h2></a></main><footer><a class="brand" href="/">av<span class="accent">.</span></a><p>There is always one more bug to fix.</p><a href="/feed.xml">RSS feed</a><span>© 2026 Alexey Vishnevsky</span></footer></body></html>

@@ -85,3 +85,10 @@ Based on common blog structures, you might have URLs like:
 - `https://alexeyvishnevsky.com/contact`
 
 Add these to `urls_to_fetch` in the Python script!
+
+## Current blog (Jekyll)
+
+The restored blog has been migrated to **Jekyll + Minima** in [`site/`](site/README.md).
+Edit Markdown posts in `site/_posts/`, theme settings in `site/_config.yml`, and optional styles in `site/assets/main.scss`. The root `.github/workflows/pages.yml` builds and deploys it to GitHub Pages from `master`.
+
+The restoration scripts and `restored-blog*` folders below are recovery materials, not the current publishing workflow.
