@@ -1,18 +1,26 @@
 ---
 layout: default
 ---
-<div class="wrapper">
-<section class="hero">
-<div class="hero-copy"><p class="eyebrow"><span class="live-square" aria-hidden="true"></span> A SOFTWARE ENGINEER’S ADVENTURE LOG</p><h1>One more<br>bug.<br><span>One more<br>adventure.</span></h1><p class="hero-description">I’m Alexey. I build things, break things, and write down what I figure out. Welcome to my little corner of the internet.</p><a class="game-button" href="#worlds">Explore the world</a><a class="secondary-link" href="{{ '/blog/' | relative_url }}">Or jump into a story</a><div class="hero-stats"><span><b>{{ site.posts | size }}</b> STORIES DISCOVERED</span><span><b>∞</b> CURIOSITY</span></div></div>
-<div class="scene-frame"><div class="scene-hud"><span>WORLD 01 / THE WORKBENCH</span><span class="scene-heart">♥ ♥ ♥</span></div>{% include pixel-world.svg %}<div class="scene-caption"><span class="pixel-avatar" aria-hidden="true"></span><span><b>PLAYER: ALEXEY</b><br>Currently exploring the next idea.</span><span class="level-pill">LVL ∞</span></div></div>
+<div class="wrapper workshop-home">
+<section class="workshop-hero" aria-labelledby="workshop-title">
+<img class="workshop-art" src="{{ '/assets/robot-workshop.png' | relative_url }}" alt="A mint-green robot building a circuit at a cozy pixel-art workbench, surrounded by plants, inventions, and a glowing holographic display." fetchpriority="high" width="1536" height="1024">
+<div class="hero-shade"></div>
+<div class="workshop-intro"><p class="eyebrow">THE ENGINEERING WORKSHOP</p><h1 id="workshop-title">Ideas under construction<span>.</span></h1><p>Notes, experiments, and practical insights<br>from a software engineer.</p></div>
+<nav class="topic-shelf" aria-label="Explore a topic">
+<a href="{{ '/blog/' | relative_url }}?topic=Python" class="shelf-item"><span class="shelf-label">Python</span></a>
+<a href="{{ '/blog/' | relative_url }}?topic=Data%20systems" class="shelf-item"><span class="shelf-label">Data</span></a>
+<a href="{{ '/blog/' | relative_url }}?topic=Algorithms" class="shelf-item"><span class="shelf-label">Algorithms</span></a>
+<a href="{{ '/blog/' | relative_url }}?topic=AI" class="shelf-item"><span class="shelf-label">AI</span></a>
+<a href="{{ '/projects/' | relative_url }}" class="shelf-item"><span class="shelf-label">DeltaTest</span></a>
+</nav>
+<div class="workshop-panels">
+<section class="hud-panel build-panel"><h2><span aria-hidden="true">▤</span> BUILD LOG</h2><ul><li><span>recover archive</span><b>OK ✓</b></li><li><span>keep exploring</span><b>RUNNING</b></li><li><span>share discoveries</span><b>OK ✓</b></li></ul></section>
+<section class="hud-panel"><h2><span aria-hidden="true">⬡</span> NOTEBOOK STATUS</h2><p class="status-number">{{ site.posts | size }} <span>stories recovered</span></p><div class="segment-bar" aria-hidden="true"></div><p class="hud-footnote">Original writing · 2013–2018</p></section>
+<section class="hud-panel experiment-panel"><h2><span aria-hidden="true">⚗</span> NEXT EXPERIMENT</h2><a href="{{ '/projects/' | relative_url }}">Smaller feedback loops</a><a href="{{ '/blog/' | relative_url }}?topic=AI">Asynchronous AI agents</a><a href="{{ '/about/' | relative_url }}">Meet the builder</a></section>
+</div>
+<div class="spark spark-one" aria-hidden="true"></div><div class="spark spark-two" aria-hidden="true"></div><div class="spark spark-three" aria-hidden="true"></div>
+<div class="robot-caption"><span class="terminal-dot" aria-hidden="true"></span> ALEXEY’S WORKSHOP <span class="caption-divider">/</span> always a work in progress</div>
 </section>
-<section id="worlds" class="worlds"><div class="section-heading"><div><p class="eyebrow">CHOOSE YOUR NEXT ADVENTURE</p><h2>Pick a world<span>.</span></h2></div><p>Different paths. Same curiosity.</p></div><div class="world-grid">
-<a class="world forest" href="{{ '/blog/' | relative_url }}?topic=Python"><span class="world-icon" aria-hidden="true">♠</span><span class="world-tag">PYTHON & ASYNC</span><h3>Python Forest</h3><p>Follow the threads. Find the patterns.</p><span class="enter-world">Enter world</span></a>
-<a class="world castle" href="{{ '/blog/' | relative_url }}?topic=Data%20systems"><span class="world-icon" aria-hidden="true">▥</span><span class="world-tag">DATABASES & SYSTEMS</span><h3>Data Castle</h3><p>Build something that holds up.</p><span class="enter-world">Enter world</span></a>
-<a class="world mountains" href="{{ '/blog/' | relative_url }}?topic=Algorithms"><span class="world-icon" aria-hidden="true">▲</span><span class="world-tag">ALGORITHMS & SPEED</span><h3>Algorithm Peaks</h3><p>There’s always a better route.</p><span class="enter-world">Enter world</span></a>
-<a class="world spaceport" href="{{ '/blog/' | relative_url }}?topic=AI"><span class="world-icon" aria-hidden="true">✦</span><span class="world-tag">AI & AGENTS</span><h3>AI Spaceport</h3><p>The next frontier is taking shape.</p><span class="enter-world">Explore this topic</span></a>
-<a class="world workshop" href="{{ '/blog/' | relative_url }}?topic=Experiments"><span class="world-icon" aria-hidden="true">⚒</span><span class="world-tag">BUILDS & EXPERIMENTS</span><h3>The Workshop</h3><p>A few ideas escaped the notebook.</p><span class="enter-world">Enter world</span></a>
-</div></section>
-<section class="latest-stories"><div class="section-heading"><div><p class="eyebrow">SAVE POINTS FROM THE JOURNEY</p><h2>The adventure log<span>.</span></h2></div><a class="secondary-link" href="{{ '/blog/' | relative_url }}">View all stories</a></div>{% include post-list.html %}</section>
-<div class="archive-note"><span aria-hidden="true">◆</span><p>A restored save file: these articles were first published in 2013–2018. Original dates and ideas, with a new world around them. Historical benchmarks reflect their time.</p></div>
+<section class="latest-stories" aria-labelledby="latest-heading"><div class="section-heading"><h2 id="latest-heading"><span class="section-icon" aria-hidden="true">▤</span> Latest writing</h2><a class="secondary-link" href="{{ '/blog/' | relative_url }}">View all posts</a></div>{% include post-list.html %}</section>
+<div class="archive-note"><span aria-hidden="true">◇</span><p>Restored from the original notebook. Articles keep their publication dates; historical benchmarks and services reflect their time.</p></div>
 </div>
