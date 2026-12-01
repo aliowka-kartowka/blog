@@ -1,6 +1,20 @@
 <!doctype html>
 <html lang="{{ page.lang | default: site.lang | default: 'en' }}">
 <head>
+{% if jekyll.environment == 'production' %}
+<!-- Google Analytics: Alexey Vishnevsky Blog -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6NB6RRV03D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-6NB6RRV03D', {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false
+  });
+</script>
+{% endif %}
+
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 {% seo %}
 <link rel="icon" href="{{ '/favicon.svg' | relative_url }}" type="image/svg+xml">
@@ -14,4 +28,3 @@
 <main id="main" class="page-content" tabindex="-1">{{ content }}</main>
 <footer class="site-footer"><div class="wrapper footer-row"><div><a class="footer-title" href="{{ '/' | relative_url }}">ALEXEY’S WORKSHOP</a><p>There is always one more bug to fix.</p></div><div class="footer-links"><a href="https://github.com/{{ site.github_username }}">GitHub</a><a href="{{ '/feed.xml' | relative_url }}">RSS</a><span>© {{ 'now' | date: '%Y' }} {{ site.author }}</span></div><div class="bug-chase" aria-hidden="true"><span class="tiny-bot">▣</span><span class="tiny-bug">✳</span></div></div></footer>
 </body></html>
-
