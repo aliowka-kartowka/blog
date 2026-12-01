@@ -1,5 +1,5 @@
 ---
-title: "A Chinese-language block page on Runet: following the digital footprint"
+title: "How Runet Became an Appendage of the Great Firewall of China: The Story of a Digital Footprint"
 date: 2026-06-03 12:00:00 +0300
 categories: [Networking, Security]
 description: "A FreeNet investigation into Chinese-language block pages, network filtering, and what a digital fingerprint can actually prove."
