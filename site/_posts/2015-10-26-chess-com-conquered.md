@@ -25,3 +25,15 @@ That was a challenge for me as a programmer and it is successfully accomplished.
 It does not matter what you are going to learn, learn Programming!
 
 ###### Background music: Izzat Man – Robots are also sleeping
+
+
+<div style="width: 100%; aspect-ratio: 16 / 9;">
+  <iframe
+    src="https://www.youtube-nocookie.com/embed/aFalnLBRdOs"
+    title="Chess bot playing at impossible level"
+    style="width: 100%; height: 100%; border: 0;"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen>
+  </iframe>
+</div>
